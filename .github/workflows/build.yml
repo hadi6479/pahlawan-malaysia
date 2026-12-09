@@ -33,7 +33,10 @@ jobs:
 
       - name: Simpan log ralat
         if: failure()
-        run: grep -n -E "error|Error|ERROR|FAILURE|What went wrong|e: " build.log | head -80 > tail.log || true; echo '---' >> tail.log; tail -n 60 build.log >> tail.log
+        run: |
+          grep -n -E "error|Error|ERROR|FAILURE|What went wrong|e: " build.log | head -80 > tail.log || true
+          echo '---' >> tail.log
+          tail -n 60 build.log >> tail.log
 
       - name: Terbit log ralat
         if: failure()
