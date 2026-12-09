@@ -253,33 +253,48 @@ function stepProjectiles(sim) {
 }
 
 // ======================= CPU =======================
-function makeCpu() { return { inp: { mx: 0, my: 0, j: 0, p: 0, k: 0, b: 0, d: 0, u: 0 }, think: 0, plan: 0 }; }
+const CPU_LEVELS = {
+  mudah:     { name: 'Mudah',     think: [16, 34], dodgeProj: 0.02, block: 0.08, atk: 0.35, kick: 0.15, approach: 0.55, combo: 0,    punish: 0,    antiAir: 0,    ultClose: 0.1, dmg: 0.8 },
+  sederhana: { name: 'Sederhana', think: [6, 18],  dodgeProj: 0.08, block: 0.35, atk: 0.5,  kick: 0.25, approach: 0.85, combo: 0.3,  punish: 0.3,  antiAir: 0.2,  ultClose: 0.3, dmg: 1.0 },
+  sukar:     { name: 'Sukar',     think: [2, 7],   dodgeProj: 0.25, block: 0.65, atk: 0.6,  kick: 0.3,  approach: 1.0,  combo: 0.85, punish: 0.8,  antiAir: 0.6,  ultClose: 0.7, dmg: 1.12 }
+};
+function makeCpu(level) { return { inp: { mx: 0, my: 0, j: 0, p: 0, k: 0, b: 0, d: 0, u: 0 }, think: 0, L: CPU_LEVELS[level] || CPU_LEVELS.sederhana }; }
 function cpuStep(cpu, sim, me, o) {
-  const inp = cpu.inp;
+  const inp = cpu.inp, L = cpu.L, R = Math.random;
   if (sim.ph !== 'fight') { inp.mx = 0; return inp; }
   const dist = Math.abs(o.x - me.x), dir = Math.sign(o.x - me.x) || 1;
-  // projektil datang
+  // elak projektil yang datang
   for (const p of sim.pr) {
-    if (p.o !== me.side && Math.abs(p.x - me.x) < 220 && Math.sign(me.x - p.x) === Math.sign(p.vx) && Math.random() < 0.08) {
-      if (p.y < 50 || Math.random() < 0.5) inp.j++; else if (me.cdD <= 0) inp.d++; else if (me.cdB <= 0) inp.b++;
+    if (p.o !== me.side && Math.abs(p.x - me.x) < 240 && Math.sign(me.x - p.x) === Math.sign(p.vx) && R() < L.dodgeProj) {
+      if (p.y < 50 || R() < 0.5) inp.j++; else if (me.cdD <= 0) inp.d++; else if (me.cdB <= 0) inp.b++;
     }
   }
+  // sambung combo tumbukan (pantas, tanpa tunggu fikir)
+  if (me.st === 'punch' && me.stT === 11 && R() < L.combo) inp.p++;
   if (--cpu.think > 0) return inp;
-  cpu.think = 6 + Math.floor(Math.random() * 12);
-  const attacking = (o.st === 'punch' || o.st === 'kick') && o.stT < 8;
-  if (me.pw >= 100 && (dist > 180 || Math.random() < 0.3)) { inp.mx = 0; inp.u++; return inp; }
-  if (attacking && dist < 150 && me.cdB <= 0 && Math.random() < 0.35) { inp.mx = 0; inp.b++; return inp; }
+  cpu.think = L.think[0] + Math.floor(R() * (L.think[1] - L.think[0]));
+  const attacking = (o.st === 'punch' || o.st === 'kick' || o.st === 'ult') && o.stT < 10;
+  const recovering = (o.st === 'punch' && o.stT > 10) || (o.st === 'kick' && o.stT > 15) || o.st === 'dodge' && o.stT > 10;
+  // kuasa
+  if (me.pw >= 100 && (dist > 180 || (dist < 140 && R() < L.ultClose) || o.st === 'hit')) { inp.mx = 0; inp.u++; return inp; }
+  // tahan serangan
+  if (attacking && dist < 160 && me.cdB <= 0 && R() < L.block) { inp.mx = 0; inp.b++; return inp; }
+  // lawan melompat dekat: tendang ke atas
+  if (o.y > 30 && dist < 140 && R() < L.antiAir) { if (me.cdK <= 0) inp.k++; else inp.p++; return inp; }
+  // hukum lawan yang baru habis menyerang
+  if (recovering && dist < 140 && R() < L.punish) { if (me.cdK <= 0 && dist > 95) inp.k++; else inp.p++; return inp; }
   if (dist > 115) {
-    inp.mx = dir * (0.7 + Math.random() * 0.3);
-    if (Math.random() < 0.04) inp.j++;
-    if (Math.random() < 0.05 && me.cdD <= 0) inp.d++;
+    inp.mx = R() < L.approach ? dir * (0.7 + R() * 0.3) : 0;
+    if (R() < 0.04) inp.j++;
+    if (R() < 0.05 && me.cdD <= 0) inp.d++;
+    if (dist < 135 && me.cdK <= 0 && R() < L.kick) inp.k++;
   } else {
-    inp.mx = Math.random() < 0.15 ? -dir : 0;
-    const r = Math.random();
-    if (r < 0.5) inp.p++;
-    else if (r < 0.75 && me.cdK <= 0) inp.k++;
-    else if (r < 0.82 && me.cdD <= 0) { inp.mx = -dir; inp.d++; }
-    else if (r < 0.88) inp.j++;
+    inp.mx = R() < 0.15 ? -dir : 0;
+    const r = R();
+    if (r < L.atk) inp.p++;
+    else if (r < L.atk + L.kick && me.cdK <= 0) inp.k++;
+    else if (r < L.atk + L.kick + 0.07 && me.cdD <= 0) { inp.mx = -dir; inp.d++; }
+    else if (r < L.atk + L.kick + 0.12) inp.j++;
   }
   return inp;
 }
@@ -412,7 +427,7 @@ function applySnapshot(s) {
 // ======================= Aplikasi / UI =======================
 const $ = id => document.getElementById(id);
 const App = {
-  screen: 'menu', mode: 'cpu', myHero: 'bayu', oppHero: 'weilong', sim: null, role: 'cpu', cpu: null,
+  screen: 'menu', mode: 'cpu', level: (function () { try { return localStorage.getItem('pm-level') || 'sederhana'; } catch (e) { return 'sederhana'; } })(), myHero: 'bayu', oppHero: 'weilong', sim: null, role: 'cpu', cpu: null,
   localIn: { mx: 0, my: 0, j: 0, p: 0, k: 0, b: 0, d: 0, u: 0 }, remoteIn: null, paused: false,
   netEv: [], lastSent: '', sendTick: 0, mySide: 0
 };
@@ -433,7 +448,8 @@ document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click'
   Sfx.init(); Sfx.play('click');
   App.mode = b.dataset.mode;
   $('sel-mode').textContent = { cpu: 'Lawan Komputer', bt: 'Bluetooth', online: 'Online' }[App.mode];
-  showScreen('select'); buildSelect();
+  $('level-row').classList.toggle('hidden', App.mode !== 'cpu');
+  showScreen('select'); buildSelect(); refreshLevel();
 }));
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { Sfx.play('click'); showScreen(b.dataset.back); }));
 $('btn-help').addEventListener('click', () => { Sfx.init(); showScreen('help'); });
@@ -469,6 +485,12 @@ function refreshSelect() {
     .map(([n, v]) => `<div class="stat"><span>${n}</span><div class="bar"><i style="width:${v}%;background:${h.color}"></i></div></div>`).join('');
   renderHeroThumb($('pv-cv'), h);
 }
+function refreshLevel() {
+  document.querySelectorAll('#level-row [data-lvl]').forEach(b => b.classList.toggle('on', b.dataset.lvl === App.level));
+}
+document.querySelectorAll('#level-row [data-lvl]').forEach(b => b.addEventListener('click', () => {
+  Sfx.play('click'); App.level = b.dataset.lvl; try { localStorage.setItem('pm-level', App.level); } catch (e) {} refreshLevel();
+}));
 $('btn-pick').addEventListener('click', () => {
   Sfx.play('click');
   if (App.mode === 'cpu') {
@@ -513,7 +535,8 @@ $('btn-quit').addEventListener('click', () => { App.paused = false; Net.close();
 // ======================= Mula perlawanan =======================
 function startFight(role, h1, h2) {
   Sfx.init();
-  App.role = role; App.sim = newMatch(h1, h2); App.cpu = role === 'cpu' ? makeCpu() : null;
+  App.role = role; App.sim = newMatch(h1, h2); App.cpu = role === 'cpu' ? makeCpu(App.level) : null;
+  if (App.cpu) App.sim.f[1].stats.atk *= App.cpu.L.dmg;
   App.mySide = role === 'guest' ? 1 : 0;
   App.remoteIn = null; App.netEv = []; App.fx = []; App.nums = []; App.banner = null; App.shake = 0; App.flash = 0;
   App.poses = [null, null]; App.paused = false; App.overShown = false;
@@ -844,6 +867,7 @@ function showResult(sim) {
   $('res-sub').textContent = sim.winner < 0 ? 'KEPUTUSAN' : (meWon ? 'ANDA MENANG!' : 'ANDA KALAH');
   $('res-title').textContent = wh ? wh.name.toUpperCase() : 'SERI';
   $('res-title').style.color = wh ? wh.color : '#F1F5F9';
+  $('res-status').textContent = App.role === 'cpu' ? 'Tahap komputer: ' + CPU_LEVELS[App.level].name : '';
   showScreen('result');
   if (wh) { const c = $('res-cv'); requestAnimationFrame(() => { renderHeroThumb(c, wh); const g = c.getContext('2d'); }); }
   $('btn-again').disabled = false;

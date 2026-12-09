@@ -95,3 +95,9 @@ button { font-family: inherit; cursor: pointer; border: 0; color: inherit; }
 .overlay { position: fixed; inset: 0; z-index: 8; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; }
 .overlay .card { max-width: 300px; text-align: center; }
 #toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 9; background: #151A2E; border: 1px solid #FACC15; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; max-width: 80vw; text-align: center; }
+
+.level-row { flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 12px; background: #151A2E; border: 1px solid #2A3150; }
+.level-row span { font-size: 12px; font-weight: 800; color: #CBD5E1; padding: 0 6px; }
+.lv { flex: 1; height: 38px; border-radius: 9px; background: transparent; font-family: Bungee, sans-serif; font-size: 13px; color: #CBD5E1; }
+.lv.on { color: #0B0D17; }
+.lv-easy.on { background: #4ADE80; } .lv-med.on { background: #FACC15; } .lv-hard.on { background: #F87171; }
