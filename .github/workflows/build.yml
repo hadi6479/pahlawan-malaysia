@@ -27,7 +27,22 @@ jobs:
           gradle-version: '8.9'
 
       - name: Bina APK
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon 2>&1 | tee build.log
+
+      - name: Simpan log ralat
+        if: failure()
+        run: grep -n -E "error|Error|ERROR|FAILURE|What went wrong|e: " build.log | head -80 > tail.log || true; echo '---' >> tail.log; tail -n 60 build.log >> tail.log
+
+      - name: Terbit log ralat
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ci-log-${{ github.run_number }}
+          name: CI log ${{ github.run_number }}
+          body_path: tail.log
+          prerelease: true
 
       - name: Namakan APK
         run: cp app/build/outputs/apk/release/app-release.apk PahlawanMalaysia-build-${{ github.run_number }}.apk
