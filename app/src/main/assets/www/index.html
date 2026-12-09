@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pahlawan Malaysia</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- Menu utama -->
+<section id="scr-menu" class="scr show">
+  <div class="menu-wrap">
+    <h1 class="logo">PAHLAWAN<br><span>MALAYSIA</span></h1>
+    <p class="tag">Silat · Kung Fu · Silambam — siapa paling handal?</p>
+    <div class="menu-btns">
+      <button class="big red" data-mode="cpu">Lawan Komputer</button>
+      <button class="big blue" data-mode="bt">Bluetooth (Dekat)</button>
+      <button class="big purple" data-mode="online">Online (Kod Bilik)</button>
+      <button class="small" id="btn-help">Cara Main</button>
+    </div>
+  </div>
+</section>
+
+<!-- Pilih hero -->
+<section id="scr-select" class="scr">
+  <div class="topbar">
+    <button class="icon" data-back="menu" aria-label="Kembali">‹</button>
+    <h2>PILIH PAHLAWAN</h2>
+    <span class="pill" id="sel-mode">Lawan Komputer</span>
+  </div>
+  <div class="select-body">
+    <div class="preview" id="preview">
+      <div class="pv-top">
+        <canvas id="pv-cv" class="pv-cv"></canvas>
+        <div class="pv-info">
+          <div class="pv-name" id="pv-name"></div>
+          <div class="pv-origin" id="pv-origin"></div>
+          <div class="pv-tag" id="pv-tag"></div>
+          <div class="pv-lbl">Jurus Kuasa</div>
+          <div class="pv-special" id="pv-special"></div>
+        </div>
+      </div>
+      <div class="stats" id="pv-stats"></div>
+    </div>
+    <div class="right">
+      <div class="grid" id="hero-grid"></div>
+      <button class="big red go" id="btn-pick">PILIH!</button>
+    </div>
+  </div>
+</section>
+
+<!-- Lobi -->
+<section id="scr-lobby" class="scr">
+  <div class="topbar">
+    <button class="icon" id="lobby-back" aria-label="Kembali">‹</button>
+    <h2 id="lobby-title">LOBI</h2>
+    <span class="pill" id="lobby-hero"></span>
+  </div>
+  <div class="lobby-body">
+    <div class="card" id="lobby-host">
+      <h3 id="host-h">Cipta Bilik</h3>
+      <p id="host-p">Kawan anda masukkan kod ini.</p>
+      <div class="code" id="room-code">-----</div>
+      <button class="big blue" id="btn-host">Cipta</button>
+    </div>
+    <div class="card" id="lobby-join">
+      <h3 id="join-h">Sertai Bilik</h3>
+      <p id="join-p">Masukkan kod bilik kawan.</p>
+      <input id="join-code" maxlength="5" placeholder="KOD" autocomplete="off" autocapitalize="characters">
+      <button class="big purple" id="btn-join">Sertai</button>
+    </div>
+  </div>
+  <p class="status" id="lobby-status">Pilih satu.</p>
+</section>
+
+<!-- Keputusan -->
+<section id="scr-result" class="scr">
+  <div class="result-wrap">
+    <div class="res-sub" id="res-sub">PEMENANG</div>
+    <div class="res-title" id="res-title"></div>
+    <canvas id="res-cv" class="res-cv"></canvas>
+    <div class="menu-btns row">
+      <button class="big red" id="btn-again">Main Lagi</button>
+      <button class="big dark" id="btn-menu">Menu</button>
+    </div>
+    <p class="status" id="res-status"></p>
+  </div>
+</section>
+
+<!-- Cara main -->
+<section id="scr-help" class="scr">
+  <div class="topbar">
+    <button class="icon" data-back="menu" aria-label="Kembali">‹</button>
+    <h2>CARA MAIN</h2>
+  </div>
+  <div class="help">
+    <p><b>Joystick kiri</b> — gerak kiri/kanan, tolak ke atas untuk lompat.</p>
+    <p><b>TUMBUK</b> — serangan asas, tekan laju-laju untuk combo.</p>
+    <p><b>TENDANG</b> — lebih kuat dan jauh, ada cooldown.</p>
+    <p><b>TAHAN</b> — perisai sekejap, kurangkan 80% kerosakan.</p>
+    <p><b>ELAK</b> — meluncur laju, kebal seketika.</p>
+    <p><b>LOMPAT</b> — elak serangan bawah dan jurus bumi.</p>
+    <p><b>KUASA</b> — bila meter kuasa penuh, lancar jurus istimewa hero!</p>
+    <p>Menang 2 pusingan untuk menang perlawanan. Bluetooth: dua telefon mesti dekat dan hidupkan Bluetooth + Lokasi. Online: perlukan internet.</p>
+  </div>
+</section>
+
+<!-- Kawalan semasa bertarung -->
+<div id="controls" class="hidden">
+  <div id="joy"><div id="joy-knob"></div></div>
+  <button class="sk s-jump"  data-k="j" aria-label="Lompat"><i>⇧</i><span>LOMPAT</span></button>
+  <button class="sk s-dodge" data-k="d" aria-label="Elak"><i>»</i><span>ELAK</span><b class="cd"></b></button>
+  <button class="sk s-kick"  data-k="k" aria-label="Tendang"><i>K</i><span>TENDANG</span><b class="cd"></b></button>
+  <button class="sk s-block" data-k="b" aria-label="Tahan"><i>◆</i><span>TAHAN</span><b class="cd"></b></button>
+  <button class="sk s-ult"   data-k="u" aria-label="Kuasa"><i>⚡</i><span>KUASA</span><b class="cd"></b></button>
+  <button class="sk s-punch" data-k="p" aria-label="Tumbuk"><i>✊</i><span>TUMBUK</span></button>
+  <button id="btn-pause" aria-label="Jeda">II</button>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="card">
+    <h3>JEDA</h3>
+    <button class="big blue" id="btn-resume">Sambung</button>
+    <button class="big dark" id="btn-quit">Keluar ke Menu</button>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="peerjs.min.js"></script>
+<script src="heroes.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

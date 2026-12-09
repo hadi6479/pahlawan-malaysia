@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- bulan -->
+    <path android:fillColor="#FFF1CC" android:pathData="M54,20a22,22 0 1,1 0,44a22,22 0 1,1 0,-44z" />
+    <!-- tanjak -->
+    <path android:fillColor="#9A3412" android:pathData="M34,58 L42,40 L56,34 L72,42 L76,58 Z" />
+    <path android:fillColor="#9A3412" android:pathData="M70,42 L84,28 L76,48 Z" />
+    <path android:strokeColor="#FACC15" android:strokeWidth="3" android:pathData="M34,58 L76,58" />
+    <!-- keris -->
+    <path android:fillColor="#E2E8F0" android:pathData="M53,62 L57,62 Q60,68 56,74 Q52,80 56,86 L54,90 Q48,82 52,75 Q56,69 53,62 Z" />
+    <path android:fillColor="#FACC15" android:pathData="M47,60 L63,60 L63,64 L47,64 Z" />
+</vector>
